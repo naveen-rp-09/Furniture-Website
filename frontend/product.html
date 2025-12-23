@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Products — MyFurniture</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    body.dark-mode {
+      background: #101418;
+      color: #e8edf3;
+    }
+
+    .product-card img {
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .product-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: 0.2s ease-in-out;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-card h6 {
+      font-weight: 600;
+    }
+
+    .badge-sale {
+      background: #ff6b00;
+      color: white;
+    }
+
+    .rating i {
+      color: #ffc107;
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ✅ NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <img src="images/logo.jpg" alt="logo" class="me-2 logo-img" />
+        <strong style="color: red;">PEPPERFRY</strong>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="products.html">Products</a></li>
+        </ul>
+
+        <ul class="navbar-nav align-items-center">
+          <!-- Orders -->
+          <li class="nav-item me-3">
+            <a class="nav-link btn btn-outline-success" href="orders.html">
+              <i class="fa fa-box"></i> Orders
+            </a>
+          </li>
+
+          <!-- Cart -->
+          <li class="nav-item me-2">
+            <a class="nav-link btn btn-outline-primary" href="cart.html">
+              <i class="fa fa-shopping-cart"></i> Cart
+              <span id="cartCount" class="badge bg-danger rounded-pill ms-2">0</span>
+            </a>
+          </li>
+
+          <!-- Theme toggle -->
+          <li class="nav-item">
+            <button id="themeToggle" class="btn btn-outline-secondary btn-sm theme-toggle" title="Toggle theme">
+              <i id="themeIcon" class="fa fa-moon"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ✅ PAGE HEADER -->
+  <header class="container text-center mt-4">
+    <h2 class="fw-bold mb-2">Explore Our Furniture Collection</h2>
+    <p class="text-muted">Modern, elegant, and crafted for comfort.</p>
+  </header>
+
+  <!-- ✅ PRODUCT GRID -->
+  <section class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0" id="categoryTitle">All Products</h4>
+      <select id="sortSelect" class="form-select w-auto">
+        <option value="default">Sort by</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div id="productGrid" class="row g-4">
+      <!-- Products loaded dynamically -->
+    </div>
+  </section>
+
+  <!-- ✅ FOOTER -->
+  <footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center small">
+      <p class="mb-0">&copy; 2025 MyFurniture. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ✅ BACK TO TOP -->
+  <button id="backToTop" class="btn btn-primary back-to-top" onclick="scrollToTop()">
+    <i class="fa fa-arrow-up"></i>
+  </button>
+
+  <!-- ✅ JS SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+
+  <script>
+    // 🌓 Initialize theme from localStorage
+    (function () {
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const saved = localStorage.getItem('mf_theme') || 'light';
+
+      function applyTheme(t) {
+        if (t === 'dark') {
+          document.body.classList.add('dark-mode');
+          themeIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          document.body.classList.remove('dark-mode');
+          themeIcon.classList.replace('fa-sun', 'fa-moon');
+        }
+        localStorage.setItem('mf_theme', t);
+      }
+      applyTheme(saved);
+      themeToggle?.addEventListener('click', () => {
+        const current = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+    })();
+
+    // 🪄 Load & Render Products
+    document.addEventListener("DOMContentLoaded", async () => {
+      const grid = document.getElementById("productGrid");
+      const title = document.getElementById("categoryTitle");
+      const sortSelect = document.getElementById("sortSelect");
+
+      await loadProducts(); // loadProducts() is from script.js
+
+      // get category from URL
+      const params = new URLSearchParams(window.location.search);
+      const cat = params.get("cat");
+
+      let list = PRODUCTS;
+      if (cat) {
+        list = PRODUCTS.filter(p => p.category?.toLowerCase() === cat.toLowerCase());
+        title.textContent = cat.charAt(0).toUpperCase() + cat.slice(1) + " Collection";
+      }
+
+      // sort functionality
+      sortSelect.addEventListener("change", e => {
+        const val = e.target.value;
+        if (val === "price-low") list.sort((a, b) => a.price - b.price);
+        else if (val === "price-high") list.sort((a, b) => b.price - a.price);
+        render(list);
+      });
+
+      render(list);
+
+      function render(items) {
+        grid.innerHTML = items.map(p => `
+          <div class="col-sm-6 col-md-4 col-lg-3">
+            <div class="product-card h-100 p-2">
+              ${p.badge ? `<span class="badge badge-sale position-absolute m-2">${p.badge}</span>` : ""}
+              <img src="${p.img}" class="w-100 rounded" alt="${p.title}">
+              <div class="p-3 text-center">
+                <h6>${p.title}</h6>
+                <p class="small text-muted">${p.desc}</p>
+                <div class="rating mb-1">${starHtml(p.rating)}</div>
+                <h6 class="text-success">₹${formatPrice(p.price)}</h6>
+                <button class="btn btn-primary btn-sm mt-2" onclick="addToCart('${p.id}')">
+                  <i class="fa fa-cart-plus me-1"></i> Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,364 @@
+/* ============================================================
+   🌟 MyFurniture Main Stylesheet
+   Supports: Light + Dark Modes, Responsive Layout, E-commerce UI
+   ============================================================ */
+
+/* ----------- Root Variables ----------- */
+:root {
+  --brand: #ff6b00;
+  --accent: #0d6efd;
+  --muted: #6c757d;
+  --bg-light: #f7f7f8;
+  --text-dark: #222;
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ----------- Base ----------- */
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+a:hover {
+  color: var(--brand);
+}
+
+/* ----------- Logo ----------- */
+.logo-img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* ----------- Navbar ----------- */
+.navbar {
+  font-weight: 500;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.navbar .nav-link {
+  color: #222 !important;
+  transition: 0.3s;
+}
+
+.navbar .nav-link:hover {
+  color: var(--accent) !important;
+}
+
+.navbar .btn {
+  font-weight: 500;
+}
+
+/* ----------- Hero ----------- */
+.hero-img {
+  height: 420px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+@media (max-width: 576px) {
+  .hero-img {
+    height: 240px;
+  }
+}
+
+/* ----------- Ad Strip ----------- */
+.ad-strip {
+  background: linear-gradient(90deg, #fff3e6, #fff);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 8px;
+}
+
+/* ----------- Features ----------- */
+.feature {
+  background: #fff;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.feature:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature i {
+  color: var(--brand);
+}
+
+/* ----------- Category Cards ----------- */
+.cat-card img {
+  height: 160px;
+  object-fit: cover;
+  transition: 0.3s;
+}
+
+.cat-card:hover img {
+  transform: scale(1.05);
+}
+
+.cat-card .p-3 {
+  background: #fff;
+}
+
+/* ----------- Product Cards ----------- */
+.product-card {
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: 0.25s ease;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+.product-card img {
+  height: 210px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.product-card h6 {
+  font-weight: 600;
+}
+
+.badge-sale {
+  background: var(--brand);
+  color: #fff;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.rating i {
+  color: #ffc107;
+}
+
+/* ----------- Buttons ----------- */
+.btn-primary {
+  background-color: var(--accent);
+  border: none;
+  transition: 0.25s ease;
+}
+
+.btn-primary:hover {
+  background-color: #0a58ca;
+}
+
+.btn-outline-primary:hover {
+  color: #fff;
+  background-color: var(--accent);
+}
+
+/* ----------- Footer ----------- */
+footer {
+  font-size: 14px;
+  color: #ddd;
+}
+
+footer .footer-link {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+}
+
+footer .footer-link:hover {
+  text-decoration: underline;
+}
+
+.site-footer {
+  background: #111;
+  color: #bbb;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.site-footer .social-icons a {
+  color: #ccc;
+  transition: 0.3s;
+}
+
+.site-footer .social-icons a:hover {
+  color: var(--accent);
+  transform: translateY(-3px);
+}
+
+.site-footer hr {
+  opacity: 0.15;
+}
+
+/* ----------- Back to Top ----------- */
+.back-to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: none;
+  z-index: 9999;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ----------- Toast ----------- */
+.toast {
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+/* ----------- Dark Mode Styles ----------- */
+body.dark-mode {
+  background: #0e1116;
+  color: #e5e5e5;
+}
+
+body.dark-mode .navbar {
+  background: #151820 !important;
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .nav-link {
+  color: #e5e5e5 !important;
+}
+
+body.dark-mode .nav-link:hover {
+  color: var(--accent) !important;
+}
+
+body.dark-mode .product-card,
+body.dark-mode .feature,
+body.dark-mode .cat-card .p-3 {
+  background: #1a1d24;
+  color: #e5e5e5;
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.04);
+}
+
+body.dark-mode .product-card:hover {
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .ad-strip {
+  background: linear-gradient(90deg, rgba(13, 110, 253, 0.08), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .btn-primary {
+  background-color: var(--accent);
+}
+
+body.dark-mode .btn-outline-primary {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+body.dark-mode .btn-outline-primary:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+body.dark-mode .site-footer {
+  background: #0a0b0f;
+  color: #aaa;
+}
+
+/* ----------- Responsive Tweaks ----------- */
+@media (max-width: 768px) {
+  .feature {
+    margin-bottom: 1rem;
+  }
+
+  .navbar .nav-link {
+    font-size: 0.95rem;
+  }
+
+  .product-card img {
+    height: 160px;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-img {
+    height: 200px;
+  }
+
+  .ad-strip {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+}
+
+/* === OFFERS SECTION === */
+.offer-card {
+  background: linear-gradient(135deg, #fff3e6, #ffffff);
+  border: 1px solid rgba(255, 107, 0, 0.2);
+  border-radius: 12px;
+  padding: 25px 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+.offer-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.offer-card i {
+  font-size: 2rem;
+  color: var(--brand);
+  margin-bottom: 12px;
+}
+
+.offer-card h5 {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.offer-card p {
+  color: #555;
+  font-size: 0.95rem;
+}
+
+/* === DARK MODE === */
+.dark-mode body {
+  background-color: #121212;
+  color: #eee;
+}
+.dark-mode .card,
+.dark-mode .bg-white {
+  background-color: #1e1e1e !important;
+  color: #ddd !important;
+  border-color: #333 !important;
+}
+.dark-mode .navbar {
+  background-color: #1a1a1a !important;
+}
+.dark-mode .btn {
+  border-color: #555 !important;
+}
+.dark-mode .site-footer {
+  background: #111;
+  color: #ccc;
+}

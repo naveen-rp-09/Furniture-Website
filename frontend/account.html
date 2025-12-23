@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Account — MyFurniture</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* Page-specific styling (kept minimal and responsive) */
+    :root { --brand: #d63a36; }
+    body { background: #f7f7f8; }
+
+    .profile-avatar {
+      width:96px;
+      height:96px;
+      object-fit:cover;
+      border-radius:50%;
+      border:4px solid #fff;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+      background:#fff;
+    }
+
+    .card-profile { min-height: 220px; }
+    .address-card { border-left:4px solid transparent; transition: all .15s; }
+    .address-card.default { border-left-color: var(--brand); }
+    .order-mini { cursor:pointer; }
+    .small-muted { color:#6c757d; font-size:.9rem; }
+    .btn-ghost { background: transparent; border:1px solid rgba(0,0,0,0.06); }
+    .order-item-img { width:64px; height:64px; object-fit:cover; border-radius:6px; }
+
+    /* Toast container */
+    #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 99999; }
+
+    /* Responsive tweaks */
+    @media (max-width: 991px) {
+      .card-profile { text-align:center; }
+      .profile-avatar { margin: 0 auto 12px; display:block; }
+    }
+
+    /* subtle hover */
+    .order-card { transition: 0.12s; }
+    .order-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.06); }
+
+    /* file input hidden (styled button) */
+    .file-input { display:none; }
+
+    /* buttons in address list */
+    .address-card .btn-group .btn { min-width: 72px; }
+
+    /* small helpers */
+    .muted-small { color:#6c757d; font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR (keeps consistent look) -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <img src="images/logo.jpg" alt="logo" class="me-2 logo-img" style="height:32px; width:auto;" />
+        <strong style="color: red;">PEPPERFRY</strong>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+        <ul class="navbar-nav align-items-center">
+          <li class="nav-item me-3"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item me-3"><a class="nav-link" href="orders.html">Orders</a></li>
+          <li class="nav-item me-3"><a class="nav-link active" href="account.html">Account</a></li>
+          <li class="nav-item"><a class="nav-link btn btn-outline-primary" href="cart.html">Cart <span id="cartCount" class="badge bg-danger ms-2">0</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Toast container for professional notifications -->
+  <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ACCOUNT CONTENT -->
+  <main class="container my-5">
+    <div class="row g-4">
+      <!-- LEFT: Profile + Addresses -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm card-profile">
+          <div class="card-body text-center">
+            <img id="avatar" src="images/profile.png" alt="avatar" class="profile-avatar mb-3" />
+            <h5 id="displayName" class="mb-0">User Name</h5>
+            <p id="displayEmail" class="text-muted small mb-3">user@example.com</p>
+
+            <div class="d-grid gap-2">
+              <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                <i class="fa fa-user-edit me-1"></i> Edit Profile
+              </button>
+              <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Book -->
+        <div class="card mt-4 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="mb-0">Address Book</h6>
+              <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addressModal">
+                <i class="fa fa-plus me-1"></i> Add Address
+              </button>
+            </div>
+
+            <div id="addressList" class="list-group"></div>
+            <p id="noAddressNote" class="small-muted mt-2" style="display:none;">You have no saved addresses.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Orders -->
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="mb-1">Your Orders</h5>
+                <p class="small-muted mb-0">See order history, view details or reorder.</p>
+              </div>
+              <div>
+                <select id="ordersFilter" class="form-select form-select-sm">
+                  <option value="all">All</option>
+                  <option value="Placed">Placed</option>
+                  <option value="Shipped">Shipped</option>
+                  <option value="Delivered">Delivered</option>
+                </select>
+              </div>
+            </div>
+
+            <hr/>
+
+            <div id="ordersContainer">
+              <div class="text-center text-muted py-4">Loading orders...</div>
+            </div>
+
+            <nav id="ordersPager" class="mt-3 d-flex justify-content-end" aria-label="Orders pagination" style="display:none;"></nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="profileForm" class="modal-content needs-validation" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Profile</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center mb-3">
+            <img id="modalAvatarPreview" src="images/profile.png" alt="avatar" class="profile-avatar mb-2" />
+            <div>
+              <label class="btn btn-sm btn-outline-secondary btn-upload me-2">
+                <input id="profilePhotoInput" class="file-input" type="file" accept="image/*" />
+                <i class="fa fa-upload me-1"></i> Upload Photo
+              </label>
+              <button type="button" id="removePhotoBtn" class="btn btn-sm btn-outline-danger">Remove</button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Full name</label>
+            <input id="profileName" class="form-control" required />
+            <div class="invalid-feedback">Please provide a name.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email (cannot change)</label>
+            <input id="profileEmail" class="form-control" disabled />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input id="profilePhone" class="form-control" pattern="[0-9]{10}" />
+            <div class="form-text">Update phone number (10 digits).</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New password (optional)</label>
+            <input id="profilePassword" type="password" class="form-control" minlength="6" placeholder="Leave blank to keep current" />
+            <div class="form-text">Enter 6+ characters to update password.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-ghost" type="button" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADDRESS MODAL (Add/Edit) -->
+  <div class="modal fade" id="addressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="addressForm" class="modal-content needs-validation" novalidate>
+        <div class="modal-header">
+          <h5 id="addressModalTitle" class="modal-title">Add Address</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="addressId" />
+          <div class="mb-3">
+            <label class="form-label">Full name</label>
+            <input id="addrName" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input id="addrPhone" class="form-control" pattern="[0-9]{10}" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Address</label>
+            <textarea id="addrAddress" rows="3" class="form-control" required></textarea>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label">City / Area</label>
+              <input id="addrCity" class="form-control" required />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Pincode</label>
+              <input id="addrPincode" pattern="[0-9]{6}" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-check form-switch mt-3">
+            <input id="addrDefault" class="form-check-input" type="checkbox" />
+            <label class="form-check-label" for="addrDefault">Set as default address</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-ghost" type="button" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Address</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer bg-dark text-light pt-4 mt-5">
+    <div class="container text-center small">
+      &copy; 2025 MyFurniture — All rights reserved.
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script> <!-- keeps same protection/redirect logic -->
+
+  <script>
+  (function() {
+    const API_BASE = "http://localhost:5000/api";
+    const userRaw = localStorage.getItem("mf_user");
+    const user = userRaw ? JSON.parse(userRaw) : null;
+    const token = user?.token;
+
+    // redirect to login if no user (auth.js also handles this but double-safety)
+    if (!user) {
+      alert("Please login to access your account.");
+      window.location.href = "login.html";
+      return;
+    }
+
+    // DOM refs
+    const displayName = document.getElementById("displayName");
+    const displayEmail = document.getElementById("displayEmail");
+    const avatar = document.getElementById("avatar");
+    const modalAvatarPreview = document.getElementById("modalAvatarPreview");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const addressList = document.getElementById("addressList");
+    const noAddressNote = document.getElementById("noAddressNote");
+    const ordersContainer = document.getElementById("ordersContainer");
+    const ordersPager = document.getElementById("ordersPager");
+    const ordersFilter = document.getElementById("ordersFilter");
+
+    const profileForm = document.getElementById("profileForm");
+    const profileName = document.getElementById("profileName");
+    const profileEmail = document.getElementById("profileEmail");
+    const profilePhone = document.getElementById("profilePhone");
+    const profilePassword = document.getElementById("profilePassword");
+    const profilePhotoInput = document.getElementById("profilePhotoInput");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+
+    const addressForm = document.getElementById("addressForm");
+    const addressId = document.getElementById("addressId");
+    const addrName = document.getElementById("addrName");
+    const addrPhone = document.getElementById("addrPhone");
+    const addrAddress = document.getElementById("addrAddress");
+    const addrCity = document.getElementById("addrCity");
+    const addrPincode = document.getElementById("addrPincode");
+    const addrDefault = document.getElementById("addrDefault");
+    const addressModalTitle = document.getElementById("addressModalTitle");
+
+    // local storage keys
+    const ADDR_KEY = "mf_addresses";
+    let ORDERS = [];
+    let currentPage = 1;
+    const PAGE_SIZE = 6;
+
+    // toast helper (uses Bootstrap Toasts)
+    function showToast(message, type = "success", timeout = 3000) {
+      // type: success, danger, info, warning
+      const id = "toast_" + Date.now();
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = `
+        <div id="${id}" class="toast align-items-center text-bg-${type} border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+          <div class="d-flex">
+            <div class="toast-body">${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+        </div>
+      `;
+      const container = document.getElementById("toastContainer");
+      container.appendChild(wrapper.firstElementChild);
+      // auto remove
+      setTimeout(() => {
+        const t = document.getElementById(id);
+        if (t) {
+          // fade out then remove
+          t.classList.remove("show");
+          t.addEventListener("transitionend", () => t.remove(), { once: true });
+          setTimeout(() => t.remove(), 400);
+        }
+      }, timeout);
+    }
+
+    // ---------- Helpers ----------
+    function setNavbarAvatarIfExists(base64) {
+      const el = document.getElementById("navUserAvatar");
+      if (el) { el.src = base64 || "images/profile.png"; return; }
+      const hello = Array.from(document.querySelectorAll(".navbar .nav-link")).find(n => /Hi,|Hi /i.test(n.textContent));
+      if (hello) {
+        let img = hello.querySelector("img.small-nav-avatar");
+        if (!img) {
+          img = document.createElement("img");
+          img.className = "small-nav-avatar rounded-circle ms-2";
+          img.style.width = "28px";
+          img.style.height = "28px";
+          img.style.objectFit = "cover";
+          hello.appendChild(img);
+        }
+        img.src = base64 || "images/profile.png";
+      }
+    }
+
+    function getLocalAddresses() {
+      try { return JSON.parse(localStorage.getItem(ADDR_KEY) || "[]"); } catch { return []; }
+    }
+    function saveLocalAddresses(list) { localStorage.setItem(ADDR_KEY, JSON.stringify(list)); }
+
+    // filter addresses by ownerEmail (scoped)
+    function getAddressesForUser(email) {
+      return getLocalAddresses().filter(a => a.ownerEmail === email);
+    }
+
+    // ---------- Profile ----------
+    function populateProfileFromLocal() {
+      displayName.textContent = user.name || "Unnamed";
+      displayEmail.textContent = user.email || user.phone || "—";
+      profileName.value = user.name || "";
+      profileEmail.value = user.email || "";
+      profilePhone.value = user.phone || "";
+      if (user.photo) {
+        avatar.src = user.photo;
+        modalAvatarPreview.src = user.photo;
+        setNavbarAvatarIfExists(user.photo);
+      } else {
+        avatar.src = "images/profile.png";
+        modalAvatarPreview.src = "images/profile.png";
+      }
+    }
+    populateProfileFromLocal();
+
+    // Logout
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("mf_user");
+      // optionally don't remove addresses/orders locally
+      window.location.href = "login.html";
+    });
+
+    // ---------- Profile photo upload (base64) ----------
+    profilePhotoInput.addEventListener("change", (ev) => {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      if (!f.type.startsWith("image/")) return showToast("Please upload an image file.", "danger");
+      const r = new FileReader();
+      r.onload = () => {
+        const base64 = r.result;
+        modalAvatarPreview.src = base64;
+        // update local user obj for immediate UI feedback
+        const newUser = { ...user, photo: base64 };
+        localStorage.setItem("mf_user", JSON.stringify(newUser));
+        avatar.src = base64;
+        setNavbarAvatarIfExists(base64);
+        showToast("Profile photo preview updated", "info", 2000);
+      };
+      r.readAsDataURL(f);
+    });
+
+    removePhotoBtn.addEventListener("click", () => {
+      if (!confirm("Remove profile photo?")) return;
+      const newUser = { ...user };
+      delete newUser.photo;
+      localStorage.setItem("mf_user", JSON.stringify(newUser));
+      avatar.src = "images/profile.png";
+      modalAvatarPreview.src = "images/profile.png";
+      setNavbarAvatarIfExists(null);
+      showToast("Profile photo removed", "info");
+    });
+
+    // ---------- Profile update ----------
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      profileForm.classList.add("was-validated");
+      if (!profileForm.checkValidity()) return;
+
+      const nameVal = profileName.value.trim();
+      const phoneVal = profilePhone.value.trim();
+      const passwordVal = profilePassword.value && profilePassword.value.length >= 6 ? profilePassword.value : null;
+
+      const payload = { name: nameVal };
+      if (passwordVal) payload.password = passwordVal;
+      if (phoneVal) payload.phone = phoneVal;
+
+      // Update local copy immediately (optimistic)
+      try {
+        const localStored = JSON.parse(localStorage.getItem("mf_user") || "{}");
+        const updatedUserLocal = { ...localStored, ...payload };
+        // keep photo if present
+        if (localStored.photo) updatedUserLocal.photo = localStored.photo;
+        localStorage.setItem("mf_user", JSON.stringify(updatedUserLocal));
+        populateProfileFromLocal();
+      } catch (err) {
+        console.warn("Failed to update local user copy", err);
+      }
+
+      // Try updating on server if token exists
+      if (token) {
+        try {
+          const res = await fetch(API_BASE + "/users/profile", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            // merge server response with local photo & token
+            const localStored = JSON.parse(localStorage.getItem("mf_user") || "{}");
+            const newStored = { ...data, token: token };
+            if (localStored.photo) newStored.photo = localStored.photo;
+            localStorage.setItem("mf_user", JSON.stringify(newStored));
+            showToast("Profile updated successfully", "success");
+          } else {
+            const err = await res.json().catch(()=>({message:"Server error"}));
+            showToast("Server failed to update profile: " + (err.message || "Unknown"), "danger", 5000);
+          }
+        } catch (err) {
+          console.warn("Server unreachable; profile saved locally.", err);
+          showToast("Profile saved locally (server unreachable)", "warning", 4000);
+        }
+      } else {
+        showToast("Profile updated locally (no backend token)", "info", 3000);
+      }
+
+      bootstrap.Modal.getInstance(document.getElementById("editProfileModal")).hide();
+      setTimeout(() => location.reload(), 700);
+    });
+
+    // ---------- Addresses ----------
+    function escapeHtml(s) {
+      return (s||"").toString().replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function renderAddresses(fromBackendList = null) {
+      let list;
+      if (Array.isArray(fromBackendList)) {
+        list = fromBackendList.filter(a => a.ownerEmail === user.email || a.owner === user.email || a.userEmail === user.email);
+      } else {
+        list = getAddressesForUser(user.email);
+      }
+
+      addressList.innerHTML = "";
+      if (!list.length) {
+        noAddressNote.style.display = "block";
+        return;
+      }
+      noAddressNote.style.display = "none";
+
+      list.forEach(a => {
+        const isDefault = !!a.isDefault;
+        const el = document.createElement("div");
+        el.className = "list-group-item address-card mb-2 p-3 rounded " + (isDefault ? "default" : "");
+        el.innerHTML = `
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <strong>${escapeHtml(a.name)}</strong>
+              <div class="small-muted">${escapeHtml(a.phone)}</div>
+              <div class="small mt-2">${escapeHtml(a.address)}, ${escapeHtml(a.city)} - ${escapeHtml(a.pincode)}</div>
+            </div>
+            <div class="text-end">
+              ${isDefault ? '<span class="badge bg-primary mb-2">Default</span>' : ''}
+              <div class="btn-group">
+                <button class="btn btn-sm btn-outline-secondary btn-edit">Edit</button>
+                <button class="btn btn-sm btn-outline-danger btn-delete">Delete</button>
+                ${!isDefault ? '<button class="btn btn-sm btn-outline-success btn-set-default">Set default</button>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        el.querySelector(".btn-edit").addEventListener("click", () => openAddressModalForEdit(a));
+        el.querySelector(".btn-delete").addEventListener("click", () => deleteAddress(a.id || a._id));
+        const setDefBtn = el.querySelector(".btn-set-default");
+        if (setDefBtn) setDefBtn.addEventListener("click", () => setDefaultAddress(a.id || a._id));
+        addressList.appendChild(el);
+      });
+    }
+
+    function addOrUpdateLocalAddress(addr) {
+      let list = getLocalAddresses();
+      if (!addr.id) addr.id = "addr_" + Date.now();
+      addr.ownerEmail = user.email; // scope
+      if (addr.isDefault) list = list.map(x => ({ ...x, isDefault: false }));
+      const idx = list.findIndex(x => x.id === addr.id);
+      if (idx >= 0) list[idx] = addr; else list.push(addr);
+      saveLocalAddresses(list);
+      renderAddresses();
+    }
+
+    async function deleteAddress(id) {
+      if (!confirm("Delete this address?")) return;
+      // Try backend first
+      if (token) {
+        try {
+          const res = await fetch(API_BASE + "/addresses/" + encodeURIComponent(id), {
+            method: "DELETE",
+            headers: { "Authorization": "Bearer " + token }
+          });
+          if (res.ok) {
+            showToast("Address deleted", "success");
+            // refresh server list
+            fetchAndRenderAddresses();
+            return;
+          } else {
+            console.warn("Server delete failed, falling back to local");
+          }
+        } catch (err) {
+          console.warn("Server unreachable, deleting locally", err);
+        }
+      }
+      // fallback local deletion
+      let list = getLocalAddresses().filter(a => (a.id || a._id) !== id);
+      saveLocalAddresses(list);
+      renderAddresses();
+      showToast("Address deleted (local)", "success");
+    }
+
+    async function setDefaultAddress(id) {
+      // Prefer server update
+      if (token) {
+        try {
+          const res = await fetch(API_BASE + "/addresses/" + encodeURIComponent(id) + "/default", {
+            method: "PUT",
+            headers: { "Authorization": "Bearer " + token }
+          });
+          if (res.ok) {
+            showToast("Default address updated", "success");
+            fetchAndRenderAddresses();
+            return;
+          }
+        } catch (err) {
+          console.warn("Server default update failed", err);
+        }
+      }
+      // local fallback: mark default in localStorage
+      const list = getLocalAddresses().map(a => ({ ...a, isDefault: ((a.id || a._id) === id) }));
+      saveLocalAddresses(list);
+      renderAddresses();
+      showToast("Default address set (local)", "success");
+    }
+
+    function openAddressModalForEdit(addr) {
+      addressModalTitle.textContent = "Edit Address";
+      addressId.value = addr.id || addr._id || "";
+      addrName.value = addr.name || "";
+      addrPhone.value = addr.phone || "";
+      addrAddress.value = addr.address || "";
+      addrCity.value = addr.city || "";
+      addrPincode.value = addr.pincode || "";
+      addrDefault.checked = !!addr.isDefault;
+      const modal = new bootstrap.Modal(document.getElementById("addressModal"));
+      modal.show();
+    }
+    function openAddressModalForAdd() {
+      addressModalTitle.textContent = "Add Address";
+      addressId.value = "";
+      addrName.value = addrPhone.value = addrAddress.value = addrCity.value = addrPincode.value = "";
+      addrDefault.checked = false;
+    }
+    // attach add button
+    document.querySelector('[data-bs-target="#addressModal"]').addEventListener("click", openAddressModalForAdd);
+
+    addressForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addressForm.classList.add("was-validated");
+      if (!addressForm.checkValidity()) return;
+
+      const payload = {
+        id: addressId.value || null,
+        name: addrName.value.trim(),
+        phone: addrPhone.value.trim(),
+        address: addrAddress.value.trim(),
+        city: addrCity.value.trim(),
+        pincode: addrPincode.value.trim(),
+        isDefault: !!addrDefault.checked,
+        ownerEmail: user.email
+      };
+
+      (async () => {
+        if (token) {
+          try {
+            const path = payload.id ? `/addresses/${encodeURIComponent(payload.id)}` : "/addresses";
+            const method = payload.id ? "PUT" : "POST";
+            const res = await fetch(API_BASE + path, {
+              method,
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              showToast("Address saved", "success");
+              // refresh server addresses
+              fetchAndRenderAddresses();
+              bootstrap.Modal.getInstance(document.getElementById("addressModal")).hide();
+              return;
+            } else {
+              console.warn("Server save failed; falling back to local");
+            }
+          } catch (err) {
+            console.warn("Address save failed, saved locally", err);
+          }
+        }
+        // fallback local
+        addOrUpdateLocalAddress({ ...payload, id: payload.id || ("addr_" + Date.now()) });
+        bootstrap.Modal.getInstance(document.getElementById("addressModal")).hide();
+        showToast("Address saved locally", "info");
+      })();
+    });
+
+    // ---------- Orders ----------
+    async function loadOrders() {
+      ordersContainer.innerHTML = `<div class="text-center text-muted py-4">Loading orders...</div>`;
+      try {
+        let res;
+        if (token) {
+          // prefer server filter by email if implemented
+          res = await fetch(API_BASE + "/orders?email=" + encodeURIComponent(user.email), { headers: { "Authorization": "Bearer " + token }});
+          if (!res.ok) {
+            // fallback to public orders endpoint
+            res = await fetch(API_BASE + "/orders");
+          }
+        } else {
+          res = await fetch(API_BASE + "/orders").catch(() => null);
+        }
+        let data = [];
+        if (res && res.ok) data = await res.json();
+        else {
+          try { data = JSON.parse(localStorage.getItem("mf_orders") || "[]"); } catch { data = []; }
+        }
+
+        // Normalize and filter by this user
+        ORDERS = Array.isArray(data) ? data : [];
+        const filtered = ORDERS.filter(o => {
+          if (!o) return false;
+          // Support both email keys used earlier: userEmail, email
+          if (user.email && (o.email === user.email || o.userEmail === user.email)) return true;
+          if (o.name && user.name && o.name === user.name) return true;
+          if (o.phone && user.phone && o.phone === user.phone) return true;
+          return false;
+        });
+        ORDERS = filtered;
+        currentPage = 1;
+        renderOrdersPage();
+      } catch (err) {
+        console.error("Failed loading orders", err);
+        ordersContainer.innerHTML = `<div class="text-danger text-center py-4">Failed to load orders.</div>`;
+      }
+    }
+
+    function renderOrdersPage() {
+      let list = ORDERS.slice();
+      const status = ordersFilter.value;
+      if (status !== "all") list = list.filter(o => String(o.status || "").toLowerCase() === status.toLowerCase());
+
+      const total = list.length;
+      const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > pages) currentPage = pages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = list.slice(start, start + PAGE_SIZE);
+
+      if (!pageItems.length) {
+        ordersContainer.innerHTML = `<div class="text-center text-muted py-4">No orders found.</div>`;
+        ordersPager.style.display = "none";
+        return;
+      }
+
+      ordersContainer.innerHTML = pageItems.map(o => {
+        const itemsHtml = (Array.isArray(o.items) ? o.items : []).map(it => `
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <img src="${escapeHtml(it.img || 'images/placeholder.png')}" alt="${escapeHtml(it.title)}" class="order-item-img" />
+            <div style="flex:1">
+              <div class="fw-semibold small">${escapeHtml(it.title)}</div>
+              <div class="small text-muted">${escapeHtml(it.qty)} × ₹${Number(it.price).toLocaleString("en-IN")}</div>
+            </div>
+            <div class="text-end fw-bold">₹${Number(it.price * it.qty).toLocaleString("en-IN")}</div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="mb-3 border rounded p-3 order-card">
+            <div class="d-flex justify-content-between order-mini" data-id="${o._id || o.id}">
+              <div>
+                <strong>Order #${String(o._id || o.id).slice(-6).toUpperCase()}</strong>
+                <div class="small-muted">${new Date(o.createdAt || o.created_at || Date.now()).toLocaleString()}</div>
+              </div>
+              <div class="text-end">
+                <div class="mb-1"><span class="badge bg-info text-dark">${escapeHtml(o.status || 'Placed')}</span></div>
+                <div class="fw-bold">₹${Number(o.total || 0).toLocaleString("en-IN")}</div>
+              </div>
+            </div>
+
+            <div class="order-details mt-2" style="display:none;">
+              ${itemsHtml || '<div class="small text-muted">No items listed</div>'}
+              <div class="d-flex gap-2 mt-2">
+                <button class="btn btn-sm btn-outline-primary btn-reorder" data-id="${o._id || o.id}"><i class="fa fa-cart-plus me-1"></i> Reorder</button>
+                <button class="btn btn-sm btn-ghost btn-view" data-id="${o._id || o.id}">View Full</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // attach expand handlers
+      document.querySelectorAll(".order-mini").forEach(elem => {
+        elem.addEventListener("click", () => {
+          const parent = elem.parentElement;
+          const details = parent.querySelector(".order-details");
+          details.style.display = details.style.display === "none" ? "block" : "none";
+        });
+      });
+
+      // reorder handlers
+      document.querySelectorAll(".btn-reorder").forEach(b => {
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = b.dataset.id;
+          const order = ORDERS.find(x => String((x._id || x.id)) === String(id));
+          if (!order) return showToast("Order not found", "danger");
+          const currentCart = JSON.parse(localStorage.getItem("mf_cart") || "[]");
+          order.items.forEach(it => {
+            const existing = currentCart.find(ci => ci.title === it.title);
+            if (existing) existing.qty += it.qty;
+            else currentCart.push({ ...it });
+          });
+          localStorage.setItem("mf_cart", JSON.stringify(currentCart));
+          showToast("Items from order added to cart", "success");
+          setTimeout(() => window.location.href = "checkout.html", 800);
+        });
+      });
+
+      // view full (simple alert for now)
+      document.querySelectorAll(".btn-view").forEach(b => {
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          showToast("Full order view not implemented — use server-side order page if desired", "info", 4000);
+        });
+      });
+
+      // pager
+      if (pages > 1) {
+        ordersPager.style.display = "flex";
+        let html = `<ul class="pagination mb-0">`;
+        for (let i = 1; i <= pages; i++) {
+          html += `<li class="page-item ${i === currentPage ? "active" : ""}">
+            <a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
+        }
+        html += `</ul>`;
+        ordersPager.innerHTML = html;
+        ordersPager.querySelectorAll("a.page-link").forEach(a => {
+          a.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            currentPage = Number(a.dataset.page);
+            renderOrdersPage();
+          });
+        });
+      } else {
+        ordersPager.style.display = "none";
+      }
+    }
+
+    ordersFilter.addEventListener("change", () => { currentPage = 1; renderOrdersPage(); });
+
+    // ---------- Init ----------
+
+    // Fetch addresses from server, else fallback to local
+    async function fetchAndRenderAddresses() {
+      if (token) {
+        try {
+          const res = await fetch(API_BASE + "/addresses", { headers: { "Authorization": "Bearer " + token }});
+          if (res.ok) {
+            const list = await res.json();
+            // optionally persist to local so UI works offline
+            try {
+              const local = getLocalAddresses();
+              // merge server addresses for this user (don't clobber unrelated local)
+              const serverForUser = list.filter(a => a.ownerEmail === user.email || a.owner === user.email);
+              const merged = [...local.filter(l => l.ownerEmail !== user.email), ...serverForUser];
+              saveLocalAddresses(merged);
+            } catch (err) { /* ignore */ }
+            renderAddresses(list);
+            return;
+          }
+        } catch (err) {
+          console.warn("Could not fetch addresses from server", err);
+        }
+      }
+      // fallback local
+      renderAddresses();
+    }
+
+    // 1) populate addresses
+    fetchAndRenderAddresses();
+
+    // 2) load orders for current user
+    loadOrders();
+
+    // 3) small cart badge update helper
+    (function updateCartBadge(){ const total = JSON.parse(localStorage.getItem("mf_cart")||"[]").reduce((s,i)=> s + (i.qty||0),0); const el = document.getElementById("cartCount"); if(el) el.innerText = total; })();
+
+    // make sure the modal preview shows current photo on open
+    document.getElementById("editProfileModal").addEventListener("shown.bs.modal", () => {
+      const latestUser = JSON.parse(localStorage.getItem("mf_user") || "{}");
+      modalAvatarPreview.src = latestUser.photo || "images/profile.png";
+      profileName.value = latestUser.name || "";
+      profileEmail.value = latestUser.email || "";
+      profilePhone.value = latestUser.phone || "";
+    });
+
+    // expose small debug toasts on page load
+    setTimeout(() => {
+      // optional: small welcome toast
+      showToast("Welcome back, " + (user.name || "Customer") + "!", "info", 2500);
+    }, 700);
+
+  })();
+  </script>
+</body>
+</html>

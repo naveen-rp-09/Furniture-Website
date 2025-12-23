@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MyFurniture — Home</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    body.dark-mode {
+      background: #0f1720;
+      color: #e6eef6;
+    }
+
+    body.dark-mode .navbar {
+      background: #0b1220 !important;
+    }
+
+    body.dark-mode .ad-strip {
+      background: linear-gradient(90deg, rgba(13, 110, 253, 0.06), rgba(255, 255, 255, 0.02));
+    }
+
+    .order-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      padding: 15px;
+      transition: 0.18s;
+    }
+
+    .order-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .order-card h6 {
+      font-weight: 600;
+    }
+
+    .hero-cta {
+      padding-top: 6rem;
+    }
+
+    #featuredGrid .card-img-top {
+      height: 210px;
+      object-fit: cover;
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+    }
+
+    /* ===== FOOTER ENHANCEMENTS ===== */
+    .site-footer h5,
+    .site-footer h6 {
+      color: #fff;
+    }
+
+    .site-footer a:hover {
+      color: #0d6efd;
+      text-decoration: underline;
+    }
+
+    .site-footer .social-icons a:hover {
+      color: #0d6efd;
+      transform: translateY(-3px);
+      transition: 0.3s ease;
+    }
+
+    .site-footer hr {
+      opacity: 0.2;
+    }
+
+    .site-footer input.form-control {
+      background-color: #2b2b2b;
+      color: #fff;
+      border: 1px solid #444;
+    }
+
+    .site-footer input.form-control::placeholder {
+      color: #aaa;
+    }
+
+    .site-footer button.btn-primary {
+      background-color: #0d6efd;
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ✅ NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <img src="images/logo.jpg" alt="logo" class="me-2 logo-img" />
+        <strong style="color: red;">PEPPERFRY</strong>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <!-- Left nav items -->
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+          
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+        </ul>
+
+        <!-- Search bar -->
+        <form class="d-flex me-3" id="navSearchForm" onsubmit="return false;">
+          <input id="navSearch" class="form-control me-2" type="search"
+            placeholder="Search furniture, e.g. sofa, lamp" />
+          <button class="btn btn-outline-secondary" type="button" onclick="performNavSearch()">
+            <i class="fa fa-search"></i>
+          </button>
+        </form>
+
+        <!-- ✅ User + Wishlist + Cart + Theme -->
+        <ul class="navbar-nav align-items-center" id="navUserSection">
+
+          <!-- Orders link -->
+          <li class="nav-item me-3">
+            <a class="nav-link btn btn-outline-success" href="orders.html">
+              <i class="fa fa-box"></i> Orders
+            </a>
+          </li>
+
+          <!-- Cart -->
+          <li class="nav-item me-2">
+            <a class="nav-link btn btn-outline-primary position-relative" href="cart.html" id="cartBtn">
+              <i class="fa fa-shopping-cart"></i> Cart
+              <span id="cartCount" class="badge bg-danger rounded-pill ms-2">0</span>
+            </a>
+          </li>
+
+          <!-- Theme toggle -->
+          <li class="nav-item ms-2">
+            <button id="themeToggle" class="btn btn-outline-secondary btn-sm theme-toggle" title="Toggle theme">
+              <i id="themeIcon" class="fa fa-moon"></i>
+            </button>
+          </li>
+
+          <!-- ✅ Dynamic Account Dropdown added here by script.js -->
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="container mt-4 hero-cta">
+    <div id="heroCarousel" class="carousel slide rounded overflow-hidden" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+      </div>
+
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="images/add1.jpg" class="d-block w-100 hero-img" alt="Sale Banner">
+          <div class="carousel-caption d-none d-md-block text-start">
+            <a href="products.html" class="btn btn-lg btn-primary">Shop Now</a>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+          <img src="images/add2.jpg" class="d-block w-100 hero-img" alt="New Arrivals">
+          <div class="carousel-caption d-none d-md-block text-start">
+            <h2>New Arrivals: Modern Collection</h2>
+            <p>Fresh designs for your living room</p>
+            <a href="products.html?cat=sofa" class="btn btn-lg btn-outline-light">Explore Sofas</a>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+          <img src="images/add3.jpg" class="d-block w-100 hero-img" alt="Modular">
+          <div class="carousel-caption d-none d-md-block text-start">
+            <h2>Modular Kitchens & Storage</h2>
+            <p>Smart solutions for compact homes</p>
+            <a href="products.html?cat=modular" class="btn btn-lg btn-primary">View Modular</a>
+          </div>
+        </div>
+      </div>
+
+      <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- AD STRIP -->
+  <div class="container my-3">
+    <div class="ad-strip rounded p-3 d-flex justify-content-between align-items-center">
+      <div>
+        <strong id="adTitle">Limited Time Offer:</strong>
+        <span id="adText">Flat ₹2,000 OFF on orders above ₹15,000</span>
+      </div>
+      <div>
+        <button class="btn btn-sm btn-outline-dark me-2" onclick="prevAd()">Prev</button>
+        <button class="btn btn-sm btn-dark" onclick="nextAd()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="container my-4">
+    <div class="row text-center gx-4">
+      <div class="col-md-3">
+        <div class="feature p-3 border rounded">
+          <i class="fa fa-truck fa-2x mb-2"></i>
+          <h6>Free Delivery</h6>
+          <small>On large orders</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="feature p-3 border rounded">
+          <i class="fa fa-shield-alt fa-2x mb-2"></i>
+          <h6>Secure Payments</h6>
+          <small>Trusted gateways</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="feature p-3 border rounded">
+          <i class="fa fa-undo fa-2x mb-2"></i>
+          <h6>Easy Returns</h6>
+          <small>14-day returns</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="feature p-3 border rounded">
+          <i class="fa fa-phone fa-2x mb-2"></i>
+          <h6>24/7 Support</h6>
+          <small>Help via chat & phone</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP BY CATEGORY -->
+  <section class="container mt-4">
+    <h3 class="mb-3">Shop by Category</h3>
+    <div class="row g-3">
+      <div class="col-sm-6 col-md-3">
+        <a href="products.html?cat=sofa" class="cat-card d-block rounded overflow-hidden">
+          <img src="images/sofas.jpeg" class="w-100" alt="Sofas">
+          <div class="p-3 bg-white">
+            <h6 class="mb-0">Sofas & Seating</h6>
+            <small class="text-muted">From ₹5,499</small>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-sm-6 col-md-3">
+        <a href="products.html?cat=beds" class="cat-card d-block rounded overflow-hidden">
+          <img src="images/beds.jpeg" class="w-100" alt="Beds">
+          <div class="p-3 bg-white">
+            <h6 class="mb-0">Beds & Mattresses</h6>
+            <small class="text-muted">Comfort & support</small>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-sm-6 col-md-3">
+        <a href="products.html?cat=dining" class="cat-card d-block rounded overflow-hidden">
+          <img src="images/dinning.jpeg" class="w-100" alt="Dining">
+          <div class="p-3 bg-white">
+            <h6 class="mb-0">Dining</h6>
+            <small class="text-muted">Tables & chairs</small>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-sm-6 col-md-3">
+        <a href="products.html?cat=decor" class="cat-card d-block rounded overflow-hidden">
+          <img src="images/decors.jpeg" class="w-100" alt="Decor">
+          <div class="p-3 bg-white">
+            <h6 class="mb-0">Home Decor</h6>
+            <small class="text-muted">Lamps, rugs, art</small>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Featured Products</h3>
+      <a href="products.html" class="text-decoration-none">View all products →</a>
+    </div>
+    <div id="featuredGrid" class="row g-3"></div>
+  </section>
+
+  <!-- 💸 OFFERS -->
+  <section class="container my-5">
+    <h2 class="text-center mb-4">🔥 Exclusive Offers for You</h2>
+    <div id="offersContainer" class="row g-4"></div>
+  </section>
+
+  <!-- RECENT ORDERS -->
+  <section class="container my-5" id="recentOrdersSection">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="fw-bold mb-0">Recent Orders</h3>
+      <a href="orders.html" class="text-decoration-none">View All Orders →</a>
+    </div>
+    <div class="row g-3" id="recentOrdersContainer"></div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="bg-light py-4">
+    <div class="container d-md-flex justify-content-between align-items-center">
+      <div>
+        <h5>Join our newsletter</h5>
+        <p class="mb-0">Get new arrivals & deals directly to your inbox.</p>
+      </div>
+      <form id="newsletterForm" class="d-flex mt-3 mt-md-0" onsubmit="subscribeNewsletter(event)">
+        <input id="newsletterEmail" type="email" class="form-control me-2" placeholder="Your email address" required>
+        <button class="btn btn-primary">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ✅ Modern Professional Footer -->
+  <footer class="site-footer bg-dark text-light pt-5 mt-5">
+    <div class="container">
+      <div class="row gy-4"> <!-- 🏢 Brand / About -->
+        <div class="col-md-3">
+          <h5 class="text-uppercase fw-bold mb-3">MyFurniture</h5>
+          <p class="small text-secondary"> Premium furniture & décor to make your home elegant and comfortable. Free
+            delivery above ₹3,999. Secure checkout. Easy returns. </p>
+          <p class="small text-secondary mb-0"> <i class="fa fa-map-marker-alt me-2"></i> Salem, Tamil Nadu, India </p>
+          <p class="small text-secondary mb-0"> <i class="fa fa-phone me-2"></i> +91 99948 59895 </p>
+          <p class="small text-secondary"> <i class="fa fa-envelope me-2"></i> support@myfurniture.com </p>
+        </div> <!-- 🛍️ Shop Categories -->
+        <div class="col-md-2">
+          <h6 class="text-uppercase fw-semibold mb-3">Shop</h6>
+          <ul class="list-unstyled small">
+            <li><a href="products.html?cat=sofa" class="text-light text-decoration-none">Sofas & Seating</a></li>
+            <li><a href="products.html?cat=beds" class="text-light text-decoration-none">Beds & Mattresses</a></li>
+            <li><a href="products.html?cat=dining" class="text-light text-decoration-none">Dining</a></li>
+            <li><a href="products.html?cat=decor" class="text-light text-decoration-none">Home Decor</a></li>
+          </ul>
+        </div> <!-- 🧭 Customer Support -->
+        <div class="col-md-3">
+          <h6 class="text-uppercase fw-semibold mb-3">Customer Support</h6>
+          <ul class="list-unstyled small">
+            <li><a href="contact.html" class="text-light text-decoration-none">Contact Us</a></li>
+            <li><a href="#" class="text-light text-decoration-none">FAQs</a></li>
+            <li><a href="#" class="text-light text-decoration-none">Shipping & Delivery</a></li>
+            <li><a href="#" class="text-light text-decoration-none">Returns & Refunds</a></li>
+            <li><a href="#" class="text-light text-decoration-none">Terms & Conditions</a></li>
+          </ul>
+        </div> <!-- 💌 Newsletter -->
+        <div class="col-md-4">
+          <h6 class="text-uppercase fw-semibold mb-3">Join Our Newsletter</h6>
+          <p class="small text-secondary">Get the latest offers, discounts & style updates straight to your inbox.</p>
+          <form class="d-flex mb-3" onsubmit="subscribeNewsletter(event)"> <input type="email"
+              id="newsletterEmailFooter" class="form-control me-2" placeholder="Enter your email" required> <button
+              class="btn btn-primary">Subscribe</button> </form>
+          <div class="social-icons mt-3"> <a href="#" class="text-light fs-5 me-3"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="text-light fs-5 me-3"><i class="fab fa-instagram"></i></a> <a href="#"
+              class="text-light fs-5 me-3"><i class="fab fa-twitter"></i></a> <a href="#" class="text-light fs-5"><i
+                class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="border-secondary my-4"> <!-- 🔚 Bottom Bar -->
+      <div class="d-md-flex justify-content-between align-items-center text-center small text-secondary">
+        <p class="mb-2 mb-md-0">&copy; 2025 <strong>MyFurniture</strong>. All rights reserved.</p>
+        <div> <span class="me-2">We Accept:</span> <img src="images/payments/visa.jpeg" alt="Visa" width="40"
+            class="me-2"> <img src="images/payments/mastercard.jpeg" alt="MasterCard" width="40" class="me-2"> <img
+            src="images/payments/paytm.jpeg" alt="Paytm" width="40" class="me-2"> <img src="images/payments/upi.jpeg"
+            alt="UPI" width="40"> </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BACK TO TOP -->
+  <button id="backToTop" class="btn btn-primary back-to-top" title="Back to top" onclick="scrollToTop()"><i
+      class="fa fa-arrow-up"></i></button>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+
+  <!-- Theme persistence -->
+  <script>
+    (function () {
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const saved = localStorage.getItem('mf_theme') || 'light';
+      function applyTheme(t) {
+        if (t === 'dark') {
+          document.body.classList.add('dark-mode');
+          themeIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          document.body.classList.remove('dark-mode');
+          themeIcon.classList.replace('fa-sun', 'fa-moon');
+        }
+        localStorage.setItem('mf_theme', t);
+      }
+      applyTheme(saved);
+      themeToggle?.addEventListener('click', () => {
+        const current = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+    })();
+  </script>
+</body>
+
+</html>
